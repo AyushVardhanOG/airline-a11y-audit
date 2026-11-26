@@ -33,3 +33,6 @@ Thumbs.db
 
 # LLM-repaired COPIES of the saved pages (Step 5): full airline pages, like data/captures/.
 data/repaired/
+
+# Presentation files (kept locally, not published)
+docs/presentation/
