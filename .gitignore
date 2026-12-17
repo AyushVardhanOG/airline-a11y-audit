@@ -36,3 +36,6 @@ data/repaired/
 
 # Presentation files (kept locally, not published)
 docs/presentation/
+
+# Objective 3 labels: element screenshots and the human-check page show airline content (kept local)
+data/labels/

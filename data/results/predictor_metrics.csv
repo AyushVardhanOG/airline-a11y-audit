@@ -1,0 +1,15 @@
+feature_set,model,precision,recall,f1,roc_auc,accuracy
+A (before asking the LLM),Logistic regression,0.7,0.664,0.681,0.683,0.661
+A (before asking the LLM),Random forest,0.709,0.725,0.717,0.755,0.687
+A (before asking the LLM),XGBoost,0.71,0.708,0.709,0.76,0.683
+B (A + the LLM's answer),Logistic regression,0.804,0.71,0.754,0.811,0.747
+B (A + the LLM's answer),Random forest,0.781,0.758,0.769,0.815,0.752
+B (A + the LLM's answer),XGBoost,0.826,0.747,0.785,0.829,0.776
+B without review flags,Logistic regression,0.748,0.684,0.715,0.755,0.702
+B without review flags,Random forest,0.774,0.744,0.759,0.797,0.742
+B without review flags,XGBoost,0.777,0.732,0.753,0.798,0.739
+"C (only fixes axe-core accepted, set B)",Logistic regression,0.644,0.791,0.71,0.827,0.845
+"C (only fixes axe-core accepted, set B)",Random forest,0.68,0.759,0.717,0.859,0.856
+"C (only fixes axe-core accepted, set B)",XGBoost,0.671,0.695,0.682,0.866,0.845
+-,Baseline: always 'fails',0.546,1.0,0.706,0.5,0.546
+-,Baseline: fail rate of the rule,0.716,0.702,0.709,0.708,0.686

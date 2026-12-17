@@ -145,7 +145,7 @@ getting around that, so **every airline is measured the same way**:
   - [x] per element: 214 fixed by all 3 models, 132 by 2, 88 by 1, 144 by none. Hardest: nested-interactive,
         aria-required-parent, aria-required-children; easiest: link-name, image-alt (100% for all 3)
   - [x] outputs: `repairs_full.json`, `repairs_full_summary.csv`, `repairs_full_log.jsonl`, 3 `charts/repair_*` charts
-  - [ ] for Objective 3: human works/fails labels (axe-core "fixed" is not proof the fix works)
+  - [x] for Objective 3: works/fails labels (Step 6)
 - [x] Presentation demo (2026-11-13): `src/demo.py` (one saved page: scan -> qwen fix -> re-scan), steps and
       talking points in `docs/demo_steps.md`
 - [x] capture artifact CORRECTED (2026-11-13): SingleFile inserted a 16 px link + icon next to videos (7 pages,
@@ -155,6 +155,11 @@ getting around that, so **every airline is measured the same way**:
       `capture_artifact=True`, left out of every count/chart: 16 of 768 axe elements, 8 of 1,576 Pa11y errors,
       9 of 587 repair elements. Live-vs-copy comparison deliberately unchanged (it measures the copy as saved).
       Re-run order after a new scan: capture_artifacts.py build -> repair_full.py report -> compare_checkers.py -> analyze.py
-- [ ] Step 6: evaluate fixes + label them works/fails (Objective 3)
-- [ ] Step 7: train the ML failure predictor + dashboard (Objective 3)
+- [x] Step 6 (2026-12-17): `src/label_repairs.py run/report` re-checks all 1,037 accepted attempts (control vs repaired copy,
+      offline): accessibility tree, keyboard, HTML_CodeSniffer on the element, element screenshots -> **788 works, 249 fails (24%)**;
+      `labels_auto.csv`, `labels_summary.md`, chart. Human check of 150 (`sample` -> `data/labels/human_check.html`,
+      `agreement` -> Cohen's kappa): [ ] to do
+- [x] Step 7 (2026-12-17): `src/predict_failures.py` (LR / RF / XGBoost, GroupKFold by airline, SHAP): all attempts ROC-AUC 0.83
+      (set B), hidden failures among accepted fixes ROC-AUC 0.87; review riskiest 33% -> 80% of hidden failures found.
+      Dashboard: `dashboard/` (FastAPI + React, `python -m uvicorn dashboard.app:app --port 8000`)
 - [ ] Step 8: paper draft

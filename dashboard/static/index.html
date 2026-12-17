@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airline Accessibility Audit + AI Repair – Dashboard</title>
+<style>
+  :root { --navy:#1e2761; --orange:#c75b12; --pale:#fbe5d6; --ink:#1b1b2f; --muted:#555; --line:#d9d9e3; --ok:#1e7a34; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; color:var(--ink); background:#f6f6fa; }
+  header { background:var(--navy); color:#fff; padding:14px 24px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  nav[role=tablist] { display:flex; gap:4px; padding:0 24px; background:var(--navy); }
+  nav button { background:transparent; color:#fff; border:0; padding:10px 16px; font-size:15px; cursor:pointer; border-bottom:4px solid transparent; }
+  nav button[aria-selected=true] { border-bottom-color:#f4b183; font-weight:600; }
+  nav button:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, tr:focus-visible { outline:3px solid #f4b183; outline-offset:2px; }
+  main { padding:20px 24px; max-width:1400px; margin:auto; }
+  h2 { color:var(--navy); margin:18px 0 10px; font-size:18px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .card .big { font-size:30px; font-weight:700; color:var(--navy); }
+  .card .lbl { font-size:13px; color:var(--muted); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px){ .grid2 { grid-template-columns:1fr; } }
+  img.chart { width:100%; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px; }
+  table { border-collapse:collapse; width:100%; background:#fff; font-size:14px; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--pale); }
+  .scroll thead th { position:sticky; top:0; z-index:1; }
+  tbody th { background:#fdf3ec; }
+  th button { background:none; border:0; font:inherit; font-weight:600; cursor:pointer; padding:0; color:inherit; }
+  tbody tr.click { cursor:pointer; } tbody tr.click:hover { background:#eef0fa; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; color:#fff; }
+  .works { background:var(--ok); } .fails { background:var(--bad); } .nc { background:#777; }
+  .filters { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin-bottom:10px; }
+  .filters label { font-size:13px; display:flex; flex-direction:column; gap:3px; }
+  select, input, textarea { font:inherit; padding:5px; border:1px solid #999; border-radius:4px; }
+  .scroll { max-height:560px; overflow:auto; border:1px solid var(--line); border-radius:6px; }
+  .detail { background:#fff; border:2px solid var(--navy); border-radius:8px; padding:14px; margin-top:14px; }
+  pre { white-space:pre-wrap; word-break:break-all; background:#f3f3f6; padding:8px; font-size:12px; max-height:260px; overflow:auto; margin:4px 0; }
+  .shot { max-width:100%; max-height:150px; border:1px dashed #999; background:#fff; }
+  .bar { height:14px; background:#e4e4ee; border-radius:7px; overflow:hidden; min-width:80px; }
+  .bar > span { display:block; height:100%; background:var(--orange); }
+  .grid2 > label { display:flex; flex-direction:column; gap:3px; font-size:13px; }
+  textarea { width:100%; font-family:Consolas, monospace; font-size:13px; }
+  .note { font-size:13px; color:var(--muted); }
+  button.primary { background:var(--navy); color:#fff; border:0; padding:8px 18px; border-radius:5px; font-size:15px; cursor:pointer; }
+  .risk { font-size:34px; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/static/vendor/react.production.min.js"></script>
+<script src="/static/vendor/react-dom.production.min.js"></script>
+<script src="/static/vendor/htm.umd.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

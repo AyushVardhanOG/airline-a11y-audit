@@ -1,0 +1,4 @@
+model,works,fails
+gemma2:9b,236,75
+llama3.1:8b,269,92
+qwen2.5-coder:7b,283,82

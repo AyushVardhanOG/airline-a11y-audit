@@ -922,3 +922,46 @@ tools 78 of 370 (21%) -> 71 of 367 (19%), on the 5 common criteria 44% -> 40% (b
 the inserted icon under 1.1.1). Repairs: 587 -> 578 elements per model; qwen 361 (61.5%) -> 352 (60.9%),
 llama 350 (59.6%) -> 341 (59.0%), gemma 310 (52.8%) -> 301 (52.1%); all 27 removed attempts had been
 "fixed". IndiGo home's 2 extra axe elements were never in the repair run (IndiGo home controls failed).
+
+## 2026-12-17 - Step 6: do the accepted fixes really work? (`src/label_repairs.py`)
+
+**Why**: axe-core "fixed" only means its rule no longer fails; `alt="Image description"` passes. Objective 3 needs a
+works/fails label for every fix. **What**: every attempt with verdict `fixed` or `fixed_but_new_issue` (1,037; capture
+artifacts left out) is checked again by comparing the CONTROL copy (unchanged element, Step 5) with the REPAIRED copy,
+offline as always (page scripts off, network blocked, same `open_offline`). Four independent checks:
+1. Chromium's accessibility tree (CDP `Accessibility.getPartialAXTree` / `queryAXTree`): name, role, hidden, named content inside;
+2. keyboard: focusable elements in the element (tabIndex >= 0, visible); new interactive role on something not focusable;
+3. HTML_CodeSniffer 2.6.0 (Pa11y's engine, `node_modules/@pa11y/html_codesniffer`), WCAG2AA errors, run on the element;
+4. screenshot of the element before/after (JPEG crops in `data/labels/shots/`, git-ignored): share of changed pixels, size change.
+Any problem = **fails** (reasons saved). Thresholds and exceptions are in the script header (e.g. contrast fixes may change
+colour; aria-hidden-focus / nested-interactive may remove a keyboard stop; hiding an image <= 48x48 px is treated as decorative).
+Tested on 14 attempts first (sensible: `alt="Image description"` -> meaningless name, list fix that deleted links -> control
+removed, video replaced by text -> visible text changed). Full run on the PC: 1,037 attempts in about 50 min, 0 errors.
+
+**Result**: 788 works, **249 fails (24%)**. Per model (works / rule fixed per axe-core): qwen 283/365 (78%), llama 269/361 (75%),
+gemma 236/311 (76%); of ALL 578 attempts per model only 49% / 47% / 41% give a fix that really works. Reasons: looks different 97,
+visible text changed 89, new axe issue 43, control removed 27, content hidden 26, role not keyboard-reachable 12, element
+disappeared 12, meaningless name 12, second checker same criterion 11 / new error 6, keyboard access lost 6. Big gaps per rule:
+link-name 48% works (axe-core: 100%), image-alt 58%, button-name 45%, listitem 4% (wrapping each <li> in its own <ul> adds
+bullets/indents), aria-required-parent 25% (the role is removed instead of adding the parent); color-contrast 95%.
+Outputs: `labels_log.jsonl` (raw, resumable), `labels_auto.csv`, `labels_summary.md`, `charts/labels_works_per_model.png`.
+These are AUTOMATIC labels: a human check of 150 (`sample` -> `data/labels/human_check.html`, `agreement`) measures how good they are.
+
+## 2026-12-17 - Step 7: failure predictor (`src/predict_failures.py`) and dashboard (`dashboard/`)
+
+**Target**: all 1,734 attempts; works = rule fixed per axe-core AND passed every Step 6 check; else fails (55%).
+**Features**: A = before asking the LLM (rule, impact, page type, region, LLM, WCAG principle, root tag, HTML length, nesting
+depth, attributes, ARIA, role, tabindex, interactive tags, text length, images, SVG, data URIs, copies, prompt tokens);
+B = A + the answer (answer tokens, length ratio, unchanged, attributes added/removed, Step 5 review flags).
+**Evaluation**: 5-fold GroupKFold by airline (28 airlines; no airline in train and test), metrics for class "fails".
+**Result**: set A best XGBoost ROC-AUC 0.76 (baseline "fail rate of the rule" 0.71); set B XGBoost ROC-AUC 0.83, F1 0.79;
+set C = only the 1,037 fixes axe-core accepted: XGBoost ROC-AUC 0.87 for the 24% hidden failures. Ordering accepted fixes by risk,
+a reviewer finds 50% of the hidden failures after 14% of the fixes and 80% after 33%. Caveat (honest): sets B/C contain the
+Step 5 flags, which overlap with some Step 6 checks; without them set B still reaches 0.80. Top SHAP features: attributes_added
+(small, additive fixes are safer), answer_length_ratio, flag_text_changed, answer_tokens, answer_unchanged.
+Outputs: `predictor_metrics.csv`, `predictor_summary.md`, `predictor_predictions.csv` (out-of-fold risk), `predictor_model.json`
++ `predictor_features.json` (XGBoost, set B, all data), 3 charts. Packages pinned in `requirements.txt`.
+**Dashboard**: FastAPI (`dashboard/app.py`, read-only over `data/results/`) + React 18 page without a build step
+(`dashboard/static/`, React/htm vendored so it works offline). Tabs: Overview, Airlines, AI fixes (filter, sort by risk,
+before/after detail with screenshots), Predictor (metrics, charts, "try it" form scoring a new fix with the saved model).
+Run: `python -m uvicorn dashboard.app:app --port 8000`, open http://127.0.0.1:8000.
