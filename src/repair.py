@@ -298,7 +298,7 @@ def http_json(url, payload=None, headers=None, timeout=600):
 
 
 def model_info(provider, env):
-    """Model name + exact version, saved with every result (CLAUDE.md rule 5)."""
+    """Model name + exact version, saved with every result (docs/project_plan.md rule 5)."""
     if provider == "ollama":
         base = env.get("OLLAMA_URL", "http://localhost:11434")
         name = env["LLM_MODEL"]

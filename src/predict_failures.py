@@ -286,14 +286,14 @@ def main():
     # ROC curves (set B)
     fig, axp = plt.subplots(figsize=(5.5, 5))
     for (set_name, name), p in oof_all.items():
-        if set_name.startswith("B"):
+        if set_name == "B (A + the LLM's answer)":
             fpr, tpr, _ = roc_curve(y, p)
             auc = metrics[(metrics.feature_set == set_name) & (metrics.model == name)].roc_auc.iloc[0]
             axp.plot(fpr, tpr, label=f"{name} (AUC {auc:.2f})")
     axp.plot([0, 1], [0, 1], "--", color="grey", lw=1, label="chance (AUC 0.50)")
-    axp.set_xlabel("false alarms (share of working fixes flagged)")
-    axp.set_ylabel("failures caught (share)")
-    axp.set_title("Predicting failing AI fixes\n(5 folds grouped by airline, feature set B)")
+    axp.set_xlabel("false positive rate (working repairs flagged)")
+    axp.set_ylabel("true positive rate (failing repairs caught)")
+    axp.set_title("Predicting failing repairs\n(5 folds grouped by airline, feature set B)")
     axp.legend(fontsize=8, frameon=False, loc="lower right")
     for s_ in ("top", "right"):
         axp.spines[s_].set_visible(False)
@@ -302,7 +302,7 @@ def main():
     # review curve
     share, caught = review_curve(yc.values, p_c)
     fig, axp = plt.subplots(figsize=(6, 4.2))
-    axp.plot(share * 100, caught * 100, color="#1E2761", lw=2, label=f"ordered by predicted risk ({best_c.model}, set C)")
+    axp.plot(share * 100, caught * 100, color="#1E2761", lw=2, label=f"ordered by predicted risk ({best_c.model}, accepted repairs)")
     axp.plot([0, 100], [0, 100], "--", color="grey", lw=1, label="random order")
     marks = {}
     for target in (0.5, 0.8):
@@ -311,9 +311,9 @@ def main():
         axp.scatter([share[i] * 100], [caught[i] * 100], color="#E07B39", zorder=3)
         axp.annotate(f"{caught[i]:.0%} of failures\nafter reviewing {share[i]:.0%}", (share[i] * 100, caught[i] * 100),
                      xytext=(8, -28), textcoords="offset points", fontsize=8)
-    axp.set_xlabel("accepted fixes reviewed by a person (%), riskiest first")
+    axp.set_xlabel("accepted repairs reviewed (%), riskiest first")
     axp.set_ylabel("hidden failures caught (%)")
-    axp.set_title("Fixes axe-core accepted: review the riskiest first")
+    axp.set_title("Reviewing accepted repairs in order of predicted risk")
     axp.legend(fontsize=8, frameon=False, loc="lower right")
     for s_ in ("top", "right"):
         axp.spines[s_].set_visible(False)

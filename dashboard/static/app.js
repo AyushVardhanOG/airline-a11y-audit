@@ -36,7 +36,7 @@ function Overview({ o }) {
       <div class="card"><div class="big">${tot.attempts}</div><div class="lbl">repair attempts (578 elements × 3 models)</div></div>
       <div class="card"><div class="big">${tot.accepted}</div><div class="lbl">accepted by axe-core (${pct(tot.accepted / tot.attempts)})</div></div>
       <div class="card"><div class="big">${tot.works}</div><div class="lbl">really work after all extra checks (${pct(tot.works / tot.attempts)})</div></div>
-      ${o.human ? html`<div class="card"><div class="big">${o.human.kappa.toFixed(2)}</div><div class="lbl">Cohen's kappa, human vs automatic labels (${o.human.n} fixes, ${pct(o.human.agreement)} agree)</div></div>` : null}
+      ${o.human ? html`<div class="card"><div class="big">${o.human.kappa.toFixed(2)}</div><div class="lbl">Cohen's kappa, person vs automatic labels (${o.human.n} fixes, ${pct(o.human.agreement)} agree)</div></div>` : null}
     </div>
     <table style=${{ marginTop: "12px" }}>
       <caption class="note" style=${{ textAlign: "left", padding: "4px 0" }}>Per model: what happened to the 578 attempts</caption>

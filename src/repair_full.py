@@ -378,7 +378,7 @@ def commit_results(message):
     if broken.exists():
         files.append(broken)
     git("add", *[str(f.relative_to(ax.PROJECT_ROOT)) for f in files])
-    ok, out = git("commit", "-m", message, "-m", "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    ok, out = git("commit", "-m", message)
     if not ok:
         print(f"git commit: {out.splitlines()[-1] if out else 'nothing to commit'}", flush=True)
         return

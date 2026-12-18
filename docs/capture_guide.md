@@ -1,7 +1,7 @@
 # Capture guide: saving airline pages with SingleFile
 
 **Why we capture by hand:** in Step 2, most airline websites blocked our automated
-(headless) browser. We do not get around bot protection (CLAUDE.md rule 3). Instead,
+(headless) browser. We do not get around bot protection (docs/project_plan.md rule 3). Instead,
 a person opens each page in a normal browser and saves it with the SingleFile
 extension, and our pipeline scans the saved copy offline. **Every airline is measured
 this way**, so all airlines are treated the same.
@@ -62,7 +62,7 @@ Capture all three pages of one airline **in one sitting** (same day, close toget
 
 ---
 
-## 3. Safety rules while capturing (from CLAUDE.md)
+## 3. Safety rules while capturing (from docs/project_plan.md)
 
 - **Do not log in. Do not type anything into forms.** Not even a booking reference.
 - Never click "search", "continue", "submit" or anything that starts a booking.

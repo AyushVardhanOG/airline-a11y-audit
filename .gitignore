@@ -39,3 +39,6 @@ docs/presentation/
 
 # Objective 3 labels: element screenshots and the human-check page show airline content (kept local)
 data/labels/
+
+# Paper files for journal submission (kept local until published)
+paper_submission/

@@ -122,10 +122,12 @@ def overview():
         o["predictor"] = clean(METRICS.to_dict("records"))
     if not SHAP.empty:
         o["shap"] = clean(SHAP.head(12).rename(columns={SHAP.columns[0]: "feature"}).to_dict("records"))
-    if not AGREE.empty:
-        from sklearn.metrics import cohen_kappa_score
-        o["human"] = {"n": int(len(AGREE)), "agreement": float((AGREE.human_label == AGREE.auto_label).mean()),
-                      "kappa": float(cohen_kappa_score(AGREE.human_label, AGREE.auto_label))}
+    from sklearn.metrics import cohen_kappa_score
+    for key, df in (("human", AGREE),):
+        if not df.empty:
+            col = "review_label" if "review_label" in df else "human_label"
+            o[key] = {"n": int(len(df)), "agreement": float((df[col] == df.auto_label).mean()),
+                      "kappa": float(cohen_kappa_score(df[col], df.auto_label))}
     o["charts"] = sorted(p.name for p in (RESULTS / "charts").glob("*.png")) if (RESULTS / "charts").exists() else []
     return o
 

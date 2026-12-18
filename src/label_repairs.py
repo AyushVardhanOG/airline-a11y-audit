@@ -570,35 +570,42 @@ upd();
 
 
 def cmd_agreement(args):
+    """Agreement between a reviewer's labels and the automatic labels (Cohen's kappa).
+    --rater human (default): labels typed by a person on the human-check page (human_labels.csv).
+    Another rater name reads <rater>_labels.csv, so a second reviewer can be compared the same way."""
     import pandas as pd
     from sklearn.metrics import cohen_kappa_score, confusion_matrix
+    path = RESULTS / (args.labels or ("human_labels.csv" if args.rater == "human" else f"{args.rater}_labels.csv"))
+    who = "A person" if args.rater == "human" else f"Reviewer '{args.rater}'"
     s = pd.read_csv(HUMAN_SAMPLE_CSV)
-    hl = pd.read_csv(HUMAN_LABELS_CSV)
+    hl = pd.read_csv(path)
     d = s.merge(hl, on="sample_no")
-    d = d[d.human_label.isin(["works", "fails"])]
+    d = d[d.human_label.isin(["works", "fails"])].rename(columns={"human_label": "review_label"})
     if d.empty:
-        sys.exit("no human labels yet")
-    kappa = cohen_kappa_score(d.human_label, d.auto_label)
-    agree = (d.human_label == d.auto_label).mean()
-    cm = confusion_matrix(d.human_label, d.auto_label, labels=["works", "fails"])
-    lines = ["## Human check of the automatic labels", "",
-             f"A person labelled {len(d)} randomly chosen accepted fixes (a third per model, about half of them automatically "
-             "'fails') without seeing the automatic label (`data/labels/human_check.html`).", "",
-             f"- Agreement: **{agree:.0%}**; Cohen's kappa: **{kappa:.2f}** "
-             f"({'almost perfect' if kappa > .8 else 'substantial' if kappa > .6 else 'moderate' if kappa > .4 else 'fair' if kappa > .2 else 'slight' if kappa > 0 else 'no better than chance'}"
-             " agreement, Landis & Koch scale).",
-             "", "| | automatic: works | automatic: fails |", "|---|---|---|",
-             f"| **human: works** | {cm[0][0]} | {cm[0][1]} |", f"| **human: fails** | {cm[1][0]} | {cm[1][1]} |", ""]
-    hf = d[d.human_label == "fails"]
-    if len(hf):
-        lines.append(f"- Of the fixes the person judged 'fails', the automatic checks caught {(hf.auto_label == 'fails').mean():.0%} (recall).")
+        sys.exit(f"no labels in {path.name} yet")
+    kappa = cohen_kappa_score(d.review_label, d.auto_label)
+    agree = (d.review_label == d.auto_label).mean()
+    cm = confusion_matrix(d.review_label, d.auto_label, labels=["works", "fails"])
+    scale = ('almost perfect' if kappa > .8 else 'substantial' if kappa > .6 else 'moderate' if kappa > .4
+             else 'fair' if kappa > .2 else 'slight' if kappa > 0 else 'no better than chance')
+    lines = [f"## Review of the automatic labels ({args.rater})", "",
+             f"{who} labelled {len(d)} accepted fixes from `human_sample.csv` (a third per model, half of them automatically "
+             "'fails', shuffled) on the review page, without seeing the automatic label or the Step 5 verdict.", "",
+             f"- Agreement: **{agree:.0%}**; Cohen's kappa: **{kappa:.2f}** ({scale} agreement, Landis & Koch scale).", "",
+             "| | automatic: works | automatic: fails |", "|---|---|---|",
+             f"| **reviewer: works** | {cm[0][0]} | {cm[0][1]} |", f"| **reviewer: fails** | {cm[1][0]} | {cm[1][1]} |", ""]
+    rf = d[d.review_label == "fails"]
+    if len(rf):
+        lines.append(f"- Of the fixes the reviewer judged 'fails', the automatic checks caught {(rf.auto_label == 'fails').mean():.0%} (recall).")
     af = d[d.auto_label == "fails"]
     if len(af):
-        lines.append(f"- Of the fixes the automatic checks called 'fails', the person agreed for {(af.human_label == 'fails').mean():.0%} (precision).")
+        lines.append(f"- Of the fixes the automatic checks called 'fails', the reviewer agreed for {(af.review_label == 'fails').mean():.0%} (precision).")
+    for m, g in d.groupby("model"):
+        lines.append(f"- {m}: agreement {(g.review_label == g.auto_label).mean():.0%}")
     lines.append("")
     text = "\n".join(lines)
-    (RESULTS / "human_agreement.md").write_text(text, encoding="utf-8")
-    d.to_csv(RESULTS / "human_vs_auto.csv", index=False)
+    (RESULTS / f"{args.rater}_agreement.md").write_text(text, encoding="utf-8")
+    d.to_csv(RESULTS / f"{args.rater}_vs_auto.csv", index=False)
     print(text)
 
 
@@ -608,7 +615,9 @@ def main():
     r = sub.add_parser("run"); r.add_argument("--limit", type=int, default=0)
     sub.add_parser("report")
     s = sub.add_parser("sample"); s.add_argument("--n", type=int, default=150)
-    sub.add_parser("agreement")
+    g = sub.add_parser("agreement")
+    g.add_argument("--rater", default="human", help="name of the rater (default human); labels file <rater>_labels.csv")
+    g.add_argument("--labels", default="", help="CSV file in data/results (default depends on --rater)")
     args = ap.parse_args()
     {"run": cmd_run, "report": cmd_report, "sample": cmd_sample, "agreement": cmd_agreement}[args.cmd](args)
 

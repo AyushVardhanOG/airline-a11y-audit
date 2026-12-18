@@ -11,7 +11,7 @@ What it does:
   3. Injects axe-core into the page and runs it.
   4. Checks that axe-core found the "image-alt" violation we planted.
   5. Prints the versions of Python, Playwright, Chromium and axe-core
-     (the same metadata we must save with every real scan - see rule 5 in CLAUDE.md).
+     (the same metadata we must save with every real scan - see rule 5 in docs/project_plan.md).
 
 Run it from the project folder:
     .venv\\Scripts\\python.exe src\\check_setup.py

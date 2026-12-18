@@ -12,7 +12,7 @@ Which pages: for each airline whose result in data/results/automated_access.csv 
 data/airlines.csv (homepage, checkin_url, assistance_url).
 Empty URLs and URLs marked MISSING are skipped.
 
-Rules followed (CLAUDE.md): one page at a time, 10 s pause between pages, only
+Rules followed (docs/project_plan.md): one page at a time, 10 s pause between pages, only
 open the page (no clicks, no typing, no cookie banner handling, no login), a block
 page is recorded as "blocked" and never bypassed. The browser identifies itself as
 headless Chromium (default user agent, not disguised).

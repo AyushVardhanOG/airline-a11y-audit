@@ -1,7 +1,7 @@
 # Project: Automated Accessibility Auditing and LLM-Based Repair of Airline Booking Websites
 
-This is my college major project (and a planned research paper). I am still learning to code,
-so explain every step in simple words and tell me what each file does after you write it.
+This is my college major project (B.Tech final year) and the basis of a research paper.
+This file records the plan, the rules every script follows and the status of each step.
 
 ## What the project does
 We check how accessible airline booking websites are for people with disabilities
@@ -70,6 +70,7 @@ getting around that, so **every airline is measured the same way**:
 - `data/raw/` raw scan results (JSON), never edited by hand
 - `data/results/` processed tables and charts
 - `screenshots/` page screenshots
+- `docs/project_plan.md` this file: plan, rules and status
 - `docs/notes.md` running notes: what I tried, what failed, why I changed things
 
 ## Rules (always follow these)
@@ -81,9 +82,9 @@ getting around that, so **every airline is measured the same way**:
 5. **Save metadata with every scan**: date/time (UTC), URL, page title, HTTP status,
    axe-core version, browser version. For LLM steps also save the model name/version and the exact prompt.
 6. **Never edit or delete files in `data/raw/`**; write processed output to `data/results/` instead.
-7. **Report results honestly**: if something fails or a number looks wrong, tell me, don't hide it.
+7. **Report results honestly**: if something fails or a number looks wrong, record it; never hide it.
 8. **Commit after every working step** with a clear message saying what changed and why,
-   then remind me to push to GitHub. Never fake commit dates.
+   and push to GitHub. Never fake commit dates.
 9. After each step, add a short entry to `docs/notes.md`.
 10. Keep code simple and well commented, so I can explain it to my professor.
 
@@ -158,8 +159,8 @@ getting around that, so **every airline is measured the same way**:
 - [x] Step 6 (2026-12-17): `src/label_repairs.py run/report` re-checks all 1,037 accepted attempts (control vs repaired copy,
       offline): accessibility tree, keyboard, HTML_CodeSniffer on the element, element screenshots -> **788 works, 249 fails (24%)**;
       `labels_auto.csv`, `labels_summary.md`, chart. Human check of 150 (`sample` -> `data/labels/human_check.html`,
-      `agreement` -> Cohen's kappa): [ ] to do
+      `agreement` -> Cohen's kappa): [ ] human labels (`human_labels.csv`) still to do
 - [x] Step 7 (2026-12-17): `src/predict_failures.py` (LR / RF / XGBoost, GroupKFold by airline, SHAP): all attempts ROC-AUC 0.83
       (set B), hidden failures among accepted fixes ROC-AUC 0.87; review riskiest 33% -> 80% of hidden failures found.
       Dashboard: `dashboard/` (FastAPI + React, `python -m uvicorn dashboard.app:app --port 8000`)
-- [ ] Step 8: paper draft
+- [x] Step 8: paper draft (2026-12-18)

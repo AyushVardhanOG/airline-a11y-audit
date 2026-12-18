@@ -60,7 +60,7 @@ AIRLINES = [
 # Only check WCAG 2.0 and 2.1, Level A and AA (our research scope).
 WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
 
-WAIT_BETWEEN_SITES_S = 10  # politeness rule from CLAUDE.md (at least 10 s)
+WAIT_BETWEEN_SITES_S = 10  # politeness rule from docs/project_plan.md (at least 10 s)
 PAGE_LOAD_TIMEOUT_MS = 60_000  # give up on a page after 60 s
 SETTLE_TIME_S = 3  # extra pause so late JavaScript can finish drawing the page
 VIEWPORT = {"width": 1366, "height": 768}  # a common laptop screen size

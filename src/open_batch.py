@@ -12,7 +12,7 @@ What it does:
   2. Collects the URLs of the region's airlines (homepage, checkin_url, assistance_url),
      skipping MISSING / empty URLs and airlines already marked url_verified = yes.
   3. Opens them ONE TAB AT A TIME, waiting 10 s between tabs, so the same airline's site
-     never gets several page loads at the same moment (CLAUDE.md rule 1).
+     never gets several page loads at the same moment (docs/project_plan.md rule 1).
   4. Prints the file name each saved page should get (airline_pagetype_YYYYMMDD.html).
 
 Usage (region names exactly as in data/airlines.csv; quotes needed for names with spaces):
